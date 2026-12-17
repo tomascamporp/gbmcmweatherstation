@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <div class="portada" id="top">
+  <div class="portada">
     <div class="cielo">
       <div class="nube nube1"></div>
       <div class="nube nube2"></div>
@@ -17,17 +17,17 @@
 
     <header class="encabezado">
       <div class="logo">
-        <img src="img/logo-marie-curie.png" alt="Marie Curie logo" class="logo-imagen">
+        <img src="img/logo-marie-curie.png" alt="GBCMC Marie Curie logo" class="logo-img">
         <div class="logo-texto">
           <span class="colegio">GIMNASIO BILINGÜE CAMPESTRE</span>
           <span class="nombre">MARIE CURIE</span>
         </div>
       </div>
       <nav class="menu">
-        <a href="#">Home</a>
-        <a href="#">Station</a>
-        <a href="#">Data</a>
-        <a href="#">Contact</a>
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+        <a href="station.html">Station</a>
+        <a href="data.html">Data</a>
       </nav>
     </header>
 
@@ -40,8 +40,8 @@
           7th Grade's <em>Genius Solvers</em>: Understanding the local environment.
         </p>
         <div class="botones">
-          <a href="#" class="btn primario">See real time data</a>
-          <a href="#" class="btn secundario">About the project</a>
+          <a href="station.html" class="btn primario">See real time data</a>
+          <a href="about.html" class="btn secundario">About the project</a>
         </div>
       </div>
 
@@ -51,29 +51,30 @@
           <span class="hora" id="hora">--:--</span>
         </div>
         <div class="clima-principal">
-          <div class="icono-clima">⛅</div>
+          <div class="icono-clima" id="clima-icono">⛅</div>
           <div class="temp">
-            <span class="grados" id="temp">18</span><span class="unidad">°C</span>
-            <p class="estado">Partly cloudy</p>
+            <span class="grados" id="temp">--</span><span class="unidad">°C</span>
+            <p class="estado" id="clima-estado">Loading...</p>
           </div>
         </div>
         <div class="clima-detalles">
           <div class="detalle">
             <span class="detalle-icono">💧</span>
-            <span class="detalle-valor">72%</span>
+            <span class="detalle-valor" id="clima-humedad">--</span>
             <span class="detalle-nombre">Humidity</span>
           </div>
           <div class="detalle">
             <span class="detalle-icono">🌬️</span>
-            <span class="detalle-valor">12 km/h</span>
+            <span class="detalle-valor" id="clima-viento">--</span>
             <span class="detalle-nombre">Wind</span>
           </div>
           <div class="detalle">
             <span class="detalle-icono">☀️</span>
-            <span class="detalle-valor">540 W/m²</span>
+            <span class="detalle-valor" id="clima-radiacion">--</span>
             <span class="detalle-nombre">Solar rad.</span>
           </div>
         </div>
+        <p class="clima-fuente" id="clima-fuente">Loading real-time data…</p>
       </aside>
     </section>
 
@@ -93,343 +94,29 @@
     </footer>
   </div>
 
-  <!-- ===== ABOUT THE PROJECT ===== -->
-<section class="seccion-about" id="about>
-  <div class="about-contenedor">
-
-    <div class="about-header">
-      <p class="etiqueta">ABOUT THE PROJECT</p>
-      <h2>The story behind our station</h2>
-      <p class="about-subtitulo">
-        A student-led project that brings math, science, and technology together
-        to understand the climate of our own campus.
-      </p>
-    </div>
-
-    <!-- Story + image -->
-    <div class="about-historia">
-      <div class="about-texto">
-        <p>
-          The <strong>GBCMC Weather Station</strong> is a project developed by the
-          7th Grade <em>Genius Solvers</em> at Gimnasio Bilingüe Campestre Marie Curie.
-          It was created to bring math, science, and technology together in a real-world
-          context: understanding the climate of our own campus.
-        </p>
-        <p>
-          Every day, students take readings from the station — temperature, humidity,
-          solar radiation, wind speed, and precipitation — and enter them into this website.
-          Our prediction model then generates a short forecast for the rest of the school day,
-          helping the community prepare for what's ahead.
-        </p>
-        <p>
-          This project is not just about weather. It's about learning to observe, measure,
-          analyze, and communicate. It's about turning curiosity into data, and data into
-          useful information for our school.
-        </p>
+  <section class="seccion-accesos">
+    <div class="accesos-contenedor">
+      <h2 class="accesos-titulo">Explore the project</h2>
+      <div class="accesos-grid">
+        <a href="about.html" class="acceso-card">
+          <span class="acceso-icono">📖</span>
+          <h3>About</h3>
+          <p>Learn how the station works and who makes it possible.</p>
+        </a>
+        <a href="station.html" class="acceso-card">
+          <span class="acceso-icono">📝</span>
+          <h3>Station</h3>
+          <p>Enter today's readings and generate a forecast.</p>
+        </a>
+        <a href="data.html" class="acceso-card">
+          <span class="acceso-icono">📊</span>
+          <h3>Data</h3>
+          <p>Browse all records and download them as a CSV file.</p>
+        </a>
       </div>
-
-      <figure class="about-imagen">
-        <div class="about-imagen-placeholder">
-          <span class="about-imagen-icono">📷</span>
-          <span class="about-imagen-texto">Station photo</span>
-          <span class="about-imagen-hint">(replace img/station.jpg)</span>
-        </div>
-        <figcaption>Our station on the GBCMC's campus.</figcaption>
-      </figure>
-    </div>
-
-    <!-- Sensors -->
-    <div class="about-sensores">
-      <h3 class="about-subtitulo-seccion">What we measure</h3>
-      <div class="sensores-grid">
-        <div class="sensor-card">
-          <span class="sensor-icono">🌡️</span>
-          <h4>Temperature</h4>
-          <p>Air temperature in °C. Tells us how warm or cool the day will feel.</p>
-        </div>
-        <div class="sensor-card">
-          <span class="sensor-icono">💧</span>
-          <h4>Humidity</h4>
-          <p>Water vapor in the air (%). High humidity often means rain is on the way.</p>
-        </div>
-        <div class="sensor-card">
-          <span class="sensor-icono">☀️</span>
-          <h4>Solar radiation</h4>
-          <p>Energy from the sun (W/m²). Strong radiation can trigger afternoon storms.</p>
-        </div>
-        <div class="sensor-card">
-          <span class="sensor-icono">🌬️</span>
-          <h4>Wind speed</h4>
-          <p>Air movement in km/h. Strong winds affect outdoor activities.</p>
-        </div>
-        <div class="sensor-card">
-          <span class="sensor-icono">🌧️</span>
-          <h4>Precipitation</h4>
-          <p>Rain or snow in mm. Confirms if it's raining right now at the station.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- How it works -->
-    <div class="about-como-funciona">
-      <h3 class="about-subtitulo-seccion">How it works</h3>
-      <div class="pasos-grid">
-        <div class="paso">
-          <span class="paso-numero">1</span>
-          <span class="paso-icono">📖</span>
-          <p>Students take readings at the station.</p>
-        </div>
-        <div class="paso">
-          <span class="paso-numero">2</span>
-          <span class="paso-icono">💻</span>
-          <p>They enter the data into this website.</p>
-        </div>
-        <div class="paso">
-          <span class="paso-numero">3</span>
-          <span class="paso-icono">🤖</span>
-          <p>The model analyzes trends and generates a forecast.</p>
-        </div>
-        <div class="paso">
-          <span class="paso-numero">4</span>
-          <span class="paso-icono">📢</span>
-          <p>The community checks the forecast to plan the day.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Team -->
-    <div class="about-equipo">
-      <h3 class="about-subtitulo-seccion">The team behind the project</h3>
-      <p class="about-equipo-intro">
-        Three teachers lead the project, one for each key area. Names and photos will be
-        updated at the start of the new school year.
-      </p>
-      <div class="equipo-grid">
-        <div class="profesor-card">
-          <div class="profesor-foto-placeholder">
-            <span>📷</span>
-          </div>
-          <h4 class="profesor-rol">Math</h4>
-          <p class="profesor-nombre">Teacher name</p>
-          <p class="profesor-desc">Leads data analysis and the prediction model.</p>
-        </div>
-        <div class="profesor-card">
-          <div class="profesor-foto-placeholder">
-            <span>📷</span>
-          </div>
-          <h4 class="profesor-rol">Science</h4>
-          <p class="profesor-nombre">Teacher name</p>
-          <p class="profesor-desc">Guides the readings and the physical station.</p>
-        </div>
-        <div class="profesor-card">
-          <div class="profesor-foto-placeholder">
-            <span>📷</span>
-          </div>
-          <h4 class="profesor-rol">Tech</h4>
-          <p class="profesor-nombre">Teacher name</p>
-          <p class="profesor-desc">Supports the website and the digital tools.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Credits -->
-    <div class="about-creditos">
-      <p>
-        Developed by the 7th Grade <em>Genius Solvers</em> · GBCMC · 2027–2028
-      </p>
-    </div>
-
-  </div>
-</section>
-<!-- ===== END ABOUT ===== -->
-  
-  <section class="seccion-datos" id="data>
-    <div class="datos-contenedor">
-      <div class="datos-header">
-        <p class="etiqueta">FORECAST REPORT</p>
-        <h2>Enter the station readings</h2>
-        <p class="datos-subtitulo">
-          Enter the readings from the GBCMC's campus station. The model will forecast the rest of the school day.
-        </p>
-      </div>
-
-      <div class="selector-reporte">
-        <button type="button" class="selector-btn active" id="btn-morning" data-type="morning">
-          🌅 Morning report
-          <span class="selector-sub">Forecast until early afternoon</span>
-        </button>
-        <button type="button" class="selector-btn" id="btn-afternoon" data-type="afternoon">
-          🌇 Afternoon report
-          <span class="selector-sub">Forecast until end of day</span>
-        </button>
-      </div>
-
-      <div class="datos-grid">
-        <form class="formulario" id="formulario-clima">
-
-          <h3 class="form-title" id="form-title">🌅 Morning readings</h3>
-
-          <div class="campo">
-            <label for="input-temp">🌡️ Temperature (°C)</label>
-            <input type="number" id="input-temp" step="0.1" placeholder="e.g. 18.5" required>
-          </div>
-          <div class="campo">
-            <label for="input-humedad">💧 Humidity (%)</label>
-            <input type="number" id="input-humedad" step="1" min="0" max="100" placeholder="e.g. 72" required>
-          </div>
-          <div class="campo">
-            <label for="input-radiacion">☀️ Solar radiation (W/m²)</label>
-            <input type="number" id="input-radiacion" step="1" min="0" placeholder="e.g. 540" required>
-          </div>
-          <div class="campo">
-            <label for="input-viento">🌬️ Wind speed (km/h)</label>
-            <input type="number" id="input-viento" step="0.1" min="0" placeholder="e.g. 12" required>
-          </div>
-          <div class="campo">
-            <label for="input-precipitacion">🌧️ Precipitation (mm)</label>
-            <input type="number" id="input-precipitacion" step="0.1" min="0" placeholder="e.g. 0" required>
-          </div>
-
-          <div class="bloque-anterior" id="bloque-anterior" hidden>
-            <h4 class="bloque-anterior-title">Morning reading (optional, improves accuracy)</h4>
-            <p class="bloque-anterior-hint">Fill this in to let the model detect trends since this morning.</p>
-            <div class="campo-anterior-grid">
-              <div class="campo">
-                <label for="prev-temp">🌡️ Temp</label>
-                <input type="number" id="prev-temp" step="0.1" placeholder="°C">
-              </div>
-              <div class="campo">
-                <label for="prev-humedad">💧 Humidity</label>
-                <input type="number" id="prev-humedad" step="1" min="0" max="100" placeholder="%">
-              </div>
-              <div class="campo">
-                <label for="prev-radiacion">☀️ Radiation</label>
-                <input type="number" id="prev-radiacion" step="1" min="0" placeholder="W/m²">
-              </div>
-              <div class="campo">
-                <label for="prev-viento">🌬️ Wind</label>
-                <input type="number" id="prev-viento" step="0.1" min="0" placeholder="km/h">
-              </div>
-              <div class="campo">
-                <label for="prev-precipitacion">🌧️ Precip</label>
-                <input type="number" id="prev-precipitacion" step="0.1" min="0" placeholder="mm">
-              </div>
-            </div>
-            <button type="button" class="btn mini" id="btn-autofill">Autofill from today's morning report</button>
-          </div>
-
-          <button type="submit" class="btn primario btn-calcular">Generate forecast</button>
-        </form>
-
-        <aside class="resultados" id="resultados">
-          <div class="resultados-vacio" id="resultados-vacio">
-            <div class="vacio-icono">🔬</div>
-            <p>Enter the readings and press <strong>Generate forecast</strong> to see the model output.</p>
-          </div>
-
-          <div class="resultados-contenido" id="resultados-contenido" hidden>
-            <div class="resultado-horizonte" id="res-horizonte">—</div>
-
-            <div class="resultado-principal">
-              <span class="resultado-icono" id="res-icono">🌤️</span>
-              <div>
-                <p class="resultado-titulo" id="res-titulo">—</p>
-                <p class="resultado-sub" id="res-sub">—</p>
-              </div>
-            </div>
-
-            <div class="resultado-bloques">
-              <div class="bloque">
-                <span class="bloque-label">Rain chance</span>
-                <span class="bloque-valor" id="res-lluvia">—</span>
-              </div>
-              <div class="bloque">
-                <span class="bloque-label">Expected temp</span>
-                <span class="bloque-valor" id="res-temp">—</span>
-              </div>
-              <div class="bloque">
-                <span class="bloque-label">Risk level</span>
-                <span class="bloque-valor" id="res-riesgo">—</span>
-              </div>
-            </div>
-
-            <p class="resultado-mensaje" id="res-mensaje">—</p>
-
-            <div class="tendencias" id="res-tendencias" hidden>
-              <p class="tendencias-title">Trends since morning</p>
-              <div class="tendencias-grid" id="tendencias-grid"></div>
-            </div>
-          </div>
-        </aside>
-      </div>
-
-      <div class="historial" id="historial" hidden>
-        <h3 class="historial-title">📅 Today's reports</h3>
-        <div class="historial-lista" id="historial-lista"></div>
-        <button type="button" class="btn mini" id="btn-limpiar-historial">Clear today's history</button>
-      </div>
-
     </div>
   </section>
 
-  <!-- ===== FOOTER ===== -->
-<footer class="site-footer">
-  <div class="footer-contenedor">
-
-    <div class="footer-top">
-      <!-- Logo + nombre -->
-      <div class="footer-marca">
-        <img src="img/logo-marie-curie.png" alt="Gimnasio Bilingüe Campestre Marie Curie logo" class="footer-logo">
-        <div class="footer-marca-texto">
-          <span class="footer-colegio">GIMNASIO BILINGÜE CAMPESTRE</span>
-          <span class="footer-nombre">MARIE CURIE</span>
-          <span class="footer-lema">"Develop your mind and it will make an invaluable contribution"</span>
-        </div>
-      </div>
-
-      <!-- Enlaces -->
-      <div class="footer-columna">
-        <h4>Quick links</h4>
-        <ul>
-          <li><a href="#top">Home</a></li>
-          <li><a href="#about">About the project</a></li>
-          <li><a href="#data">Data</a></li>
-        </ul>
-      </div>
-
-      <!-- Contacto -->
-      <div class="footer-columna">
-        <h4>Contact</h4>
-        <ul class="footer-contacto">
-          <li>📍 Mosquera, Cundinamarca</li>
-          <li>🏫 Founded in 2005</li>
-          <li><a href="https://gimnasiomariecurie.edu.co/" target="_blank" rel="noopener">🌐 gimnasiomariecurie.edu.co</a></li>
-        </ul>
-      </div>
-
-      <!-- Redes sociales -->
-      <div class="footer-columna">
-        <h4>Follow us</h4>
-        <div class="footer-redes">
-          <a href="https://www.instagram.com/gimnasiomariecurie/" target="_blank" rel="noopener" aria-label="Instagram">
-            <span class="red-icono">📷</span>
-            <span>Instagram</span>
-          </a>
-          <a href="https://www.youtube.com/@GimnasioCampestreMarieCurie" target="_blank" rel="noopener" aria-label="YouTube">
-            <span class="red-icono">▶️</span>
-            <span>YouTube</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>© 2027–2028 GBCMC · Developed by the 7th Grade <em>Genius Solvers</em></p>
-    </div>
-
-  </div>
-</footer>
-  
   <script src="script.js"></script>
 </body>
 </html>
