@@ -13,15 +13,59 @@ document.addEventListener('DOMContentLoaded', function () {
     return v === '' ? null : parseFloat(v);
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function nowTime() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  // ===== STORAGE (single global key) =====
+  var STORAGE_KEY = 'marie_curie_reports_all';
+
+  function loadAllReports() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveAllReports(reports) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+    } catch (e) {}
+  }
+
+  function addReport(report) {
+    var reports = loadAllReports();
+    reports.push(report);
+    saveAllReports(reports);
+  }
+
+  function clearAllReports() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
   // ===== CLOCK =====
   function updateTime() {
-    var now = new Date();
-    var hh = String(now.getHours()).padStart(2, '0');
-    var mm = String(now.getMinutes()).padStart(2, '0');
-    setText('hora', hh + ':' + mm);
+    setText('hora', nowTime());
   }
-  updateTime();
-  setInterval(updateTime, 1000);
+  if (document.getElementById('hora')) {
+    updateTime();
+    setInterval(updateTime, 1000);
+  }
 
   // ===== COUNTERS =====
   function animateCounter(id, target, duration) {
@@ -45,10 +89,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function weatherCodeInfo(code) {
     var map = {
-      0:  ['☀️', 'Clear sky'],
-      1:  ['🌤️', 'Mainly clear'],
-      2:  ['⛅', 'Partly cloudy'],
-      3:  ['☁️', 'Overcast'],
+      0: ['☀️', 'Clear sky'],
+      1: ['🌤️', 'Mainly clear'],
+      2: ['⛅', 'Partly cloudy'],
+      3: ['☁️', 'Overcast'],
       45: ['🌫️', 'Fog'],
       48: ['🌫️', 'Rime fog'],
       51: ['🌦️', 'Light drizzle'],
@@ -93,11 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setText('clima-humedad', Math.round(c.relative_humidity_2m) + '%');
         setText('clima-viento', Math.round(c.wind_speed_10m) + ' km/h');
         setText('clima-radiacion', Math.round(c.shortwave_radiation || 0) + ' W/m²');
-
-        var now = new Date();
-        var hh = String(now.getHours()).padStart(2, '0');
-        var mm = String(now.getMinutes()).padStart(2, '0');
-        setText('clima-fuente', 'Updated ' + hh + ':' + mm + ' · Source: Open-Meteo');
+        setText('clima-fuente', 'Updated ' + nowTime() + ' · Source: Open-Meteo');
       })
       .catch(function () {
         setText('clima-estado', 'Data unavailable');
@@ -113,39 +153,8 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(fetchWeather, 600000);
   }
 
-  // ===== STATE =====
+  // ===== STATION PAGE: report type selector =====
   var reportType = 'morning';
-  var STORAGE_KEY = 'marie_curie_reports_all';
-
-  // ===== STORAGE (global, all days) =====
-  function loadReports() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveReport(report) {
-    var reports = loadReports();
-    reports.push(report);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-    } catch (e) {}
-    renderHistory();
-    renderDataTable();
-  }
-
-  function clearReports() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
-    renderHistory();
-    renderDataTable();
-  }
-
-  // ===== REPORT TYPE SELECTOR =====
   var btnMorning = document.getElementById('btn-morning');
   var btnAfternoon = document.getElementById('btn-afternoon');
   var bloqueAnterior = document.getElementById('bloque-anterior');
@@ -164,12 +173,12 @@ document.addEventListener('DOMContentLoaded', function () {
   if (btnMorning) btnMorning.addEventListener('click', function () { setReportType('morning'); });
   if (btnAfternoon) btnAfternoon.addEventListener('click', function () { setReportType('afternoon'); });
 
-  // ===== AUTOFILL =====
+  // ===== STATION PAGE: autofill from today's morning report =====
   var btnAutofill = document.getElementById('btn-autofill');
   if (btnAutofill) {
     btnAutofill.addEventListener('click', function () {
-      var reports = loadReports();
-      var today = new Date().toISOString().slice(0, 10);
+      var today = todayKey();
+      var reports = loadAllReports();
       var morning = null;
       for (var i = 0; i < reports.length; i++) {
         if (reports[i].date === today && reports[i].type === 'morning') {
@@ -195,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ===== FORECAST MODEL =====
+  // ===== STATION PAGE: forecast model =====
   function predictForecast(current, previous, type) {
     var rainProb = 0;
     var temp = current.temperature;
@@ -223,9 +232,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (dRad < -250) rainProb += 20;
       else if (dRad < -100) rainProb += 10;
+
       if (dHum > 15) rainProb += 10;
       else if (dHum > 8) rainProb += 5;
+
       if (temp > 25 && hum > 70 && rad > 500) rainProb += 15;
+
       if (dWind > 10) rainProb += 5;
     }
 
@@ -322,12 +334,15 @@ document.addEventListener('DOMContentLoaded', function () {
     };
   }
 
-  // ===== RENDER TRENDS =====
   function renderTrends(trends) {
     var container = document.getElementById('res-tendencias');
     var grid = document.getElementById('tendencias-grid');
     if (!container || !grid) return;
-    if (!trends) { container.hidden = true; return; }
+
+    if (!trends) {
+      container.hidden = true;
+      return;
+    }
 
     grid.innerHTML = '';
     var items = [
@@ -336,6 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
       { label: 'Solar radiation', value: trends.solarRadiation, unit: 'W/m²' },
       { label: 'Wind', value: trends.wind, unit: 'km/h' }
     ];
+
     items.forEach(function (item) {
       var v = item.value;
       var cls = v > 0.1 ? 'up' : (v < -0.1 ? 'down' : 'flat');
@@ -348,10 +364,11 @@ document.addEventListener('DOMContentLoaded', function () {
         (v >= 0 ? '+' : '') + v.toFixed(1) + ' ' + item.unit + '</span>';
       grid.appendChild(row);
     });
+
     container.hidden = false;
   }
 
-  // ===== FORM SUBMIT =====
+  // ===== STATION PAGE: form submit =====
   var form = document.getElementById('formulario-clima');
   if (form) {
     form.addEventListener('submit', function (e) {
@@ -406,10 +423,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (empty) empty.hidden = true;
       if (content) content.hidden = false;
 
-      var now = new Date();
-      saveReport({
-        date: now.toISOString().slice(0, 10),
-        time: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
+      addReport({
+        date: todayKey(),
+        time: nowTime(),
         type: reportType,
         data: current,
         result: {
@@ -422,173 +438,157 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ===== TODAY'S HISTORY (station page) =====
-  function renderHistory() {
-    var reports = loadReports();
-    var today = new Date().toISOString().slice(0, 10);
-    var todays = reports.filter(function (r) { return r.date === today; });
+  // ===== DATA PAGE =====
+  if (document.getElementById('tabla-datos')) {
 
-    var historial = document.getElementById('historial');
-    var lista = document.getElementById('historial-lista');
-    if (!historial || !lista) return;
-
-    if (todays.length === 0) { historial.hidden = true; return; }
-
-    lista.innerHTML = '';
-    todays.forEach(function (r) {
-      var item = document.createElement('div');
-      item.className = 'historial-item';
-      var icon = r.type === 'morning' ? '🌅' : '🌇';
-      item.innerHTML =
-        '<span class="historial-hora">' + icon + ' ' + r.time + '</span>' +
-        '<span class="historial-datos">' +
-          r.data.temperature + '°C · ' +
-          r.data.humidity + '% · ' +
-          r.data.solarRadiation + ' W/m² · ' +
-          r.data.wind + ' km/h' +
-        '</span>' +
-        '<span class="historial-resultado">' +
-          r.result.rainProbability + '% rain · ' + r.result.riskLevel +
-        '</span>';
-      lista.appendChild(item);
-    });
-    historial.hidden = false;
-  }
-
-  // ===== DATA TABLE (data page) =====
-  function renderDataTable() {
-    var tableBody = document.getElementById('data-tbody');
-    if (!tableBody) return;
-
-    var reports = loadReports();
-    var filtered = applyDataFilters(reports);
-
-    tableBody.innerHTML = '';
-    if (filtered.length === 0) {
-      tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;opacity:0.6;">No records found for the selected filters.</td></tr>';
-      return;
+    function getFilters() {
+      return {
+        fecha: document.getElementById('filtro-fecha').value,
+        tipo: document.getElementById('filtro-tipo').value,
+        riesgo: document.getElementById('filtro-riesgo').value
+      };
     }
 
-    filtered.forEach(function (r) {
-      var tr = document.createElement('tr');
-      tr.innerHTML =
-        '<td>' + r.date + '</td>' +
-        '<td>' + r.time + '</td>' +
-        '<td>' + (r.type === 'morning' ? 'Morning' : 'Afternoon') + '</td>' +
-        '<td>' + r.data.temperature + ' °C</td>' +
-        '<td>' + r.data.humidity + ' %</td>' +
-        '<td>' + r.data.solarRadiation + ' W/m²</td>' +
-        '<td>' + r.result.riskLevel + '</td>';
-      tableBody.appendChild(tr);
-    });
-  }
+    function filterReports(reports, f) {
+      var today = todayKey();
+      var now = new Date();
 
-  function applyDataFilters(reports) {
-    var dateFilter = document.getElementById('filtro-fecha');
-    var typeFilter = document.getElementById('filtro-tipo');
-    var riskFilter = document.getElementById('filtro-riesgo');
+      return reports.filter(function (r) {
+        // Date filter
+        if (f.fecha === 'today' && r.date !== today) return false;
+        if (f.fecha === 'week') {
+          var d = new Date(r.date + 'T00:00:00');
+          var diff = (now - d) / (1000 * 60 * 60 * 24);
+          if (diff > 7) return false;
+        }
+        if (f.fecha === 'month') {
+          var d2 = new Date(r.date + 'T00:00:00');
+          if (d2.getMonth() !== now.getMonth() || d2.getFullYear() !== now.getFullYear()) return false;
+        }
+        // Type filter
+        if (f.tipo !== 'all' && r.type !== f.tipo) return false;
+        // Risk filter
+        if (f.riesgo !== 'all' && r.result.riskLevel !== f.riesgo) return false;
+        return true;
+      });
+    }
 
-    var dateVal = dateFilter ? dateFilter.value : 'all';
-    var typeVal = typeFilter ? typeFilter.value : 'all';
-    var riskVal = riskFilter ? riskFilter.value : 'all';
+    function renderTable() {
+      var all = loadAllReports();
+      var filtered = filterReports(all, getFilters());
 
-    var today = new Date().toISOString().slice(0, 10);
-    var now = new Date();
-    var weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    var monthStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      // sort newest first
+      filtered.sort(function (a, b) {
+        return (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time);
+      });
 
-    return reports.filter(function (r) {
-      if (dateVal === 'today' && r.date !== today) return false;
-      if (dateVal === 'week' && r.date < weekStart) return false;
-      if (dateVal === 'month' && r.date < monthStart) return false;
-      if (typeVal !== 'all' && r.type !== typeVal) return false;
-      if (riskVal !== 'all' && r.result.riskLevel !== riskVal) return false;
-      return true;
-    });
-  }
-
-  ['filtro-fecha', 'filtro-tipo', 'filtro-riesgo'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener('change', renderDataTable);
-  });
-
-  // ===== DOWNLOAD CSV =====
-  var btnDownload = document.getElementById('btn-download-csv');
-  if (btnDownload) {
-    btnDownload.addEventListener('click', function () {
-      var reports = loadReports();
-      var filtered = applyDataFilters(reports);
+      var tbody = document.getElementById('tabla-cuerpo');
+      var vacia = document.getElementById('tabla-vacia');
+      tbody.innerHTML = '';
 
       if (filtered.length === 0) {
-        alert('No records to download for the selected filters.');
+        vacia.hidden = false;
         return;
       }
+      vacia.hidden = true;
+
+      filtered.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var riskClass = 'riesgo-' + r.result.riskLevel.toLowerCase();
+        tr.innerHTML =
+          '<td>' + r.date + '</td>' +
+          '<td>' + r.time + '</td>' +
+          '<td>' + (r.type === 'morning' ? '🌅 Morning' : '🌇 Afternoon') + '</td>' +
+          '<td>' + r.data.temperature + ' °C</td>' +
+          '<td>' + r.data.humidity + ' %</td>' +
+          '<td>' + r.data.solarRadiation + ' W/m²</td>' +
+          '<td>' + r.data.wind + ' km/h</td>' +
+          '<td>' + r.data.precipitation + ' mm</td>' +
+          '<td>' + r.result.rainProbability + ' %</td>' +
+          '<td>' + r.result.expectedTemperature + ' °C</td>' +
+          '<td><span class="riesgo-badge ' + riskClass + '">' + r.result.riskLevel + '</span></td>' +
+          '<td>' + r.result.title + '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function csvEscape(v) {
+      if (v == null) return '';
+      var s = String(v);
+      if (/[",\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function downloadCSV() {
+      var all = loadAllReports();
+      var filtered = filterReports(all, getFilters());
+
+      if (filtered.length === 0) {
+        alert('No records match the current filters.');
+        return;
+      }
+
+      filtered.sort(function (a, b) {
+        return (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time);
+      });
 
       var headers = ['Date', 'Time', 'Report type', 'Temperature (°C)', 'Humidity (%)',
         'Solar radiation (W/m²)', 'Wind (km/h)', 'Precipitation (mm)',
         'Rain chance (%)', 'Expected temp (°C)', 'Risk level', 'Forecast title'];
 
-      function csvCell(v) {
-        var s = String(v == null ? '' : v);
-        if (s.indexOf('"') >= 0 || s.indexOf(',') >= 0 || s.indexOf('\n') >= 0) {
-          return '"' + s.replace(/"/g, '""') + '"';
-        }
-        return s;
-      }
+      var lines = [headers.map(csvEscape).join(',')];
 
-      var rows = filtered.map(function (r) {
-        return [
-          r.date, r.time,
+      filtered.forEach(function (r) {
+        var row = [
+          r.date,
+          r.time,
           r.type === 'morning' ? 'Morning' : 'Afternoon',
-          r.data.temperature, r.data.humidity, r.data.solarRadiation,
-          r.data.wind, r.data.precipitation,
-          r.result.rainProbability, r.result.expectedTemperature,
-          r.result.riskLevel, r.result.title
-        ].map(csvCell).join(',');
+          r.data.temperature,
+          r.data.humidity,
+          r.data.solarRadiation,
+          r.data.wind,
+          r.data.precipitation,
+          r.result.rainProbability,
+          r.result.expectedTemperature,
+          r.result.riskLevel,
+          r.result.title
+        ];
+        lines.push(row.map(csvEscape).join(','));
       });
 
-      var csv = [headers.join(',')].concat(rows).join('\n');
+      var csv = lines.join('\n');
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'marie-curie-station-data-' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'marie-curie-station-data-' + todayKey() + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    });
-  }
-
-  // ===== CLEAR ALL DATA =====
-  var btnClear = document.getElementById('btn-clear-data');
-  if (btnClear) {
-    btnClear.addEventListener('click', function () {
-      if (confirm('Are you sure? This will delete ALL saved reports. This cannot be undone.')) {
-        clearReports();
-      }
-    });
-  }
-
-  var btnLimpiar = document.getElementById('btn-limpiar-historial');
-  if (btnLimpiar) {
-    btnLimpiar.addEventListener('click', function () {
-      if (confirm('Clear today\'s saved reports?')) clearReports();
-    });
-  }
-
-  // ===== ACTIVE MENU LINK =====
-  var path = window.location.pathname.split('/').pop() || 'index.html';
-  var links = document.querySelectorAll('.menu a');
-  for (var i = 0; i < links.length; i++) {
-    var href = links[i].getAttribute('href');
-    if (href === path) {
-      links[i].classList.add('active');
     }
-  }
 
-  // ===== INIT =====
-  renderHistory();
-  renderDataTable();
+    var btnDescargar = document.getElementById('btn-descargar');
+    if (btnDescargar) btnDescargar.addEventListener('click', downloadCSV);
+
+    var btnBorrar = document.getElementById('btn-borrar');
+    if (btnBorrar) {
+      btnBorrar.addEventListener('click', function () {
+        if (confirm('Clear all saved data? This cannot be undone.')) {
+          clearAllReports();
+          renderTable();
+        }
+      });
+    }
+
+    ['filtro-fecha', 'filtro-tipo', 'filtro-riesgo'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderTable);
+    });
+
+    renderTable();
+  }
 
 });
