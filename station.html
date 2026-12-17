@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Station · GBCMC's Weather Station</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="encabezado encabezado-simple">
+    <div class="logo">
+      <img src="img/logo-marie-curie.png" alt="GBCMC Marie Curie logo" class="logo-img">
+      <div class="logo-texto">
+        <span class="colegio">GIMNASIO BILINGÜE CAMPESTRE</span>
+        <span class="nombre">MARIE CURIE</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="station.html" class="active">Station</a>
+      <a href="data.html">Data</a>
+    </nav>
+  </header>
+
+  <section class="seccion-datos">
+    <div class="datos-contenedor">
+      <div class="datos-header">
+        <p class="etiqueta">FORECAST REPORT</p>
+        <h2>Enter the station readings</h2>
+        <p class="datos-subtitulo">
+          Enter the readings from the GBCMC's campus station. The model will forecast the rest of the school day.
+        </p>
+      </div>
+
+      <div class="selector-reporte">
+        <button type="button" class="selector-btn active" id="btn-morning" data-type="morning">
+          🌅 Morning report
+          <span class="selector-sub">Forecast until early afternoon</span>
+        </button>
+        <button type="button" class="selector-btn" id="btn-afternoon" data-type="afternoon">
+          🌇 Afternoon report
+          <span class="selector-sub">Forecast until end of day</span>
+        </button>
+      </div>
+
+      <div class="datos-grid">
+        <form class="formulario" id="formulario-clima">
+
+          <h3 class="form-title" id="form-title">🌅 Morning readings</h3>
+
+          <div class="campo">
+            <label for="input-temp">🌡️ Temperature (°C)</label>
+            <input type="number" id="input-temp" step="0.1" placeholder="e.g. 18.5" required>
+          </div>
+          <div class="campo">
+            <label for="input-humedad">💧 Humidity (%)</label>
+            <input type="number" id="input-humedad" step="1" min="0" max="100" placeholder="e.g. 72" required>
+          </div>
+          <div class="campo">
+            <label for="input-radiacion">☀️ Solar radiation (W/m²)</label>
+            <input type="number" id="input-radiacion" step="1" min="0" placeholder="e.g. 540" required>
+          </div>
+          <div class="campo">
+            <label for="input-viento">🌬️ Wind speed (km/h)</label>
+            <input type="number" id="input-viento" step="0.1" min="0" placeholder="e.g. 12" required>
+          </div>
+          <div class="campo">
+            <label for="input-precipitacion">🌧️ Precipitation (mm)</label>
+            <input type="number" id="input-precipitacion" step="0.1" min="0" placeholder="e.g. 0" required>
+          </div>
+
+          <div class="bloque-anterior" id="bloque-anterior" hidden>
+            <h4 class="bloque-anterior-title">Morning reading (optional, improves accuracy)</h4>
+            <p class="bloque-anterior-hint">Fill this in to let the model detect trends since this morning.</p>
+            <div class="campo-anterior-grid">
+              <div class="campo">
+                <label for="prev-temp">🌡️ Temp</label>
+                <input type="number" id="prev-temp" step="0.1" placeholder="°C">
+              </div>
+              <div class="campo">
+                <label for="prev-humedad">💧 Humidity</label>
+                <input type="number" id="prev-humedad" step="1" min="0" max="100" placeholder="%">
+              </div>
+              <div class="campo">
+                <label for="prev-radiacion">☀️ Radiation</label>
+                <input type="number" id="prev-radiacion" step="1" min="0" placeholder="W/m²">
+              </div>
+              <div class="campo">
+                <label for="prev-viento">🌬️ Wind</label>
+                <input type="number" id="prev-viento" step="0.1" min="0" placeholder="km/h">
+              </div>
+              <div class="campo">
+                <label for="prev-precipitacion">🌧️ Precip</label>
+                <input type="number" id="prev-precipitacion" step="0.1" min="0" placeholder="mm">
+              </div>
+            </div>
+            <button type="button" class="btn mini" id="btn-autofill">Autofill from today's morning report</button>
+          </div>
+
+          <button type="submit" class="btn primario btn-calcular">Generate forecast</button>
+        </form>
+
+        <aside class="resultados" id="resultados">
+          <div class="resultados-vacio" id="resultados-vacio">
+            <div class="vacio-icono">🔬</div>
+            <p>Enter the readings and press <strong>Generate forecast</strong> to see the model output.</p>
+          </div>
+
+          <div class="resultados-contenido" id="resultados-contenido" hidden>
+            <div class="resultado-horizonte" id="res-horizonte">—</div>
+
+            <div class="resultado-principal">
+              <span class="resultado-icono" id="res-icono">🌤️</span>
+              <div>
+                <p class="resultado-titulo" id="res-titulo">—</p>
+                <p class="resultado-sub" id="res-sub">—</p>
+              </div>
+            </div>
+
+            <div class="resultado-bloques">
+              <div class="bloque">
+                <span class="bloque-label">Rain chance</span>
+                <span class="bloque-valor" id="res-lluvia">—</span>
+              </div>
+              <div class="bloque">
+                <span class="bloque-label">Expected temp</span>
+                <span class="bloque-valor" id="res-temp">—</span>
+              </div>
+              <div class="bloque">
+                <span class="bloque-label">Risk level</span>
+                <span class="bloque-valor" id="res-riesgo">—</span>
+              </div>
+            </div>
+
+            <p class="resultado-mensaje" id="res-mensaje">—</p>
+
+            <div class="tendencias" id="res-tendencias" hidden>
+              <p class="tendencias-title">Trends since morning</p>
+              <div class="tendencias-grid" id="tendencias-grid"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="station-link-data">
+        <a href="data.html" class="btn mini">See all data →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

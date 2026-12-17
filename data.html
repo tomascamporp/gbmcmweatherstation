@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data · GBCMC's Weather Station</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="encabezado encabezado-simple">
+    <div class="logo">
+      <img src="img/logo-marie-curie.png" alt="GBCMC Marie Curie logo" class="logo-img">
+      <div class="logo-texto">
+        <span class="colegio">GIMNASIO BILINGÜE CAMPESTRE</span>
+        <span class="nombre">MARIE CURIE</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="station.html">Station</a>
+      <a href="data.html" class="active">Data</a>
+    </nav>
+  </header>
+
+  <section class="seccion-data">
+    <div class="data-contenedor">
+      <div class="data-header">
+        <p class="etiqueta">DATA</p>
+        <h2>All readings and forecasts</h2>
+        <p class="data-subtitulo">
+          Browse every record saved from the station and download them as a CSV file.
+        </p>
+      </div>
+
+      <div class="filtros-grid">
+        <div class="filtro-campo">
+          <label for="filtro-fecha">📅 Date range</label>
+          <select id="filtro-fecha">
+            <option value="all">All</option>
+            <option value="today">Today</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+          </select>
+        </div>
+        <div class="filtro-campo">
+          <label for="filtro-tipo">🕒 Report type</label>
+          <select id="filtro-tipo">
+            <option value="all">All</option>
+            <option value="morning">Morning</option>
+            <option value="afternoon">Afternoon</option>
+          </select>
+        </div>
+        <div class="filtro-campo">
+          <label for="filtro-riesgo">⚠️ Risk level</label>
+          <select id="filtro-riesgo">
+            <option value="all">All</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tabla-wrapper">
+        <table class="tabla-datos" id="tabla-datos">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Temp</th>
+              <th>Humidity</th>
+              <th>Solar rad.</th>
+              <th>Wind</th>
+              <th>Precip.</th>
+              <th>Rain</th>
+              <th>Exp. temp</th>
+              <th>Risk</th>
+              <th>Title</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuerpo">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+        <p class="tabla-vacia" id="tabla-vacia" hidden>No records match the current filters.</p>
+      </div>
+
+      <div class="acciones-data">
+        <button type="button" class="btn primario" id="btn-descargar">⬇ Download CSV</button>
+        <button type="button" class="btn secundario" id="btn-borrar">🗑 Clear all data</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
